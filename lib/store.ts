@@ -226,9 +226,13 @@ export const useDataStore = create<DataStore>()(
             const payload: Record<string, any> = {};
             state.outgoingColumns.forEach(col => {
               if (col.id !== statusColId) { // Don't send status in payload
-                // Send base64 image under product__image if present
+                // Always send the REAL image as raw base64 under image_base64
                 if (col.name.toLowerCase() === 'product__image') {
-                  payload['product__image'] = row[col.id];
+                  const dataUrl = row[col.id] as string;
+                  const base64Only = typeof dataUrl === 'string'
+                    ? dataUrl.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '')
+                    : dataUrl;
+                  payload['image_base64'] = base64Only;
                 } else {
                   payload[col.name] = row[col.id];
                 }
