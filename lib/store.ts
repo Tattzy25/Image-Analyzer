@@ -223,7 +223,7 @@ export const useDataStore = create<DataStore>()(
               reqHeaders[state.apiKeyHeader.trim()] = val;
             }
 
-            // Minimal payload: only ID and image_url from S3
+            // Minimal payload: only ID and image_url from S3 (using Thumbnail column for full image URL)
             const idCol = state.outgoingColumns.find(c => c.name.toLowerCase() === 'id');
             if (!idCol) {
               throw new Error("ID column is required for automation.");
@@ -233,13 +233,13 @@ export const useDataStore = create<DataStore>()(
               throw new Error("Row must have an ID value.");
             }
 
-            const imageUrlCol = state.outgoingColumns.find(c => c.name.toLowerCase() === 'image url');
+            const imageUrlCol = state.outgoingColumns.find(c => c.name.toLowerCase() === 'thumbnail');
             if (!imageUrlCol) {
-              throw new Error("Image URL column is required for automation.");
+              throw new Error("Thumbnail column is required for automation (stores full image URL).");
             }
             const imageUrl = row[imageUrlCol.id];
             if (!imageUrl) {
-              throw new Error("Row must have an Image URL.");
+              throw new Error("Row must have an image URL in Thumbnail column.");
             }
 
             const minimalPayload = {

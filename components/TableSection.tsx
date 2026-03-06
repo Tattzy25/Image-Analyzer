@@ -102,7 +102,7 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
       { id: 'out-col-2', name: 'File Name', width: 200 },
       { id: 'out-col-status', name: 'Status', width: 150 },
       { id: 'out-col-4', name: 'Size', width: 120 },
-      { id: 'out-col-image-url', name: 'Image URL', width: 0 }, // Hidden column for S3 URL
+      // Thumbnail column stores full image URL for preview and webhook
     ];
 
     const currentCols = [...store.outgoingColumns];
@@ -127,7 +127,6 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
     const idCol = currentCols.find(c => c.name.toLowerCase() === 'id')?.id || 'out-col-1';
     const nameCol = currentCols.find(c => c.name.toLowerCase() === 'file name')?.id || 'out-col-2';
     const sizeCol = currentCols.find(c => c.name.toLowerCase() === 'size')?.id || 'out-col-4';
-    const imageUrlCol = currentCols.find(c => c.name.toLowerCase() === 'image url')?.id || 'out-col-image-url';
 
     // Process files in parallel
     const uploadPromises = Array.from(files).map(async (file) => {
@@ -149,10 +148,9 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
           throw new Error(`Upload failed: ${uploadRes.status}`);
         }
 
-        // Add row with S3 public URL (for thumbnail and webhook)
+        // Add row with S3 public URL in Thumbnail (for preview and webhook)
         const newRow = {
-          [thumbCol]: publicUrl, // Use S3 URL for thumbnail preview
-          [imageUrlCol]: publicUrl,
+          [thumbCol]: publicUrl, // Full image URL for thumbnail preview (resized in UI) and webhook
           [idCol]: id,
           [nameCol]: file.name,
           [statusColId]: 'Pending',
