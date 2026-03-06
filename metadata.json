@@ -1,0 +1,5 @@
+{
+  "name": "Nexus Data Station",
+  "description": "Centralized data receiving and sending station with customizable data sheet and visual mapping.",
+  "requestFramePermissions": []
+}
