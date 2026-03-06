@@ -223,26 +223,38 @@ export const useDataStore = create<DataStore>()(
               reqHeaders[state.apiKeyHeader.trim()] = val;
             }
 
-            const payload: Record<string, any> = {};
-            state.outgoingColumns.forEach(col => {
-              if (col.id !== statusColId) { // Don't send status in payload
-                // Always send the REAL image as raw base64 under image_base64
-                if (col.name.toLowerCase() === 'product__image') {
-                  const dataUrl = row[col.id] as string;
-                  const base64Only = typeof dataUrl === 'string'
-                    ? dataUrl.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '')
-                    : dataUrl;
-                  payload['image_base64'] = base64Only;
-                } else {
-                  payload[col.name] = row[col.id];
-                }
-              }
-            });
+            // Minimal payload: only ID and image_url from S3
+            const idCol = state.outgoingColumns.find(c => c.name.toLowerCase() === 'id');
+            if (!idCol) {
+              throw new Error("ID column is required for automation.");
+            }
+            const idValue = row[idCol.id];
+            if (!idValue) {
+              throw new Error("Row must have an ID value.");
+            }
+
+            const imageUrlCol = state.outgoingColumns.find(c => c.name.toLowerCase() === 'image url');
+            if (!imageUrlCol) {
+              throw new Error("Image URL column is required for automation.");
+            }
+            const imageUrl = row[imageUrlCol.id];
+            if (!imageUrl) {
+              throw new Error("Row must have an Image URL.");
+            }
+
+            const minimalPayload = {
+              id: idValue,
+              image_url: imageUrl
+            };
 
             const res = await fetch('/api/proxy', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ url: state.automationUrl, headers: reqHeaders, body: payload })
+              body: JSON.stringify({ 
+                url: state.automationUrl, 
+                headers: reqHeaders, 
+                body: minimalPayload 
+              })
             });
 
             const result = await res.json();
@@ -274,6 +286,18 @@ export const useDataStore = create<DataStore>()(
     }),
     {
       name: 'nexus-data-storage',
+      partialize: (state) => ({
+        theme: state.theme,
+        automationUrl: state.automationUrl,
+        connectionMode: state.connectionMode,
+        headers: state.headers,
+        apiKeyHeader: state.apiKeyHeader,
+        apiKeyValue: state.apiKeyValue,
+        outgoingColumns: state.outgoingColumns,
+        incomingColumns: state.incomingColumns,
+        mappings: state.mappings,
+        // Exclude rows to prevent localStorage quota issues with large data
+      }),
     }
   )
 );

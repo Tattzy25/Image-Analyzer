@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { useDataStore, TableType } from '@/lib/store';
 import { DataGrid } from './DataGrid';
+import { getUploadUrl } from '@/app/actions/s3';
 import { Download, Plus, Settings, Play, Send, Upload, Trash2 } from 'lucide-react';
 
 interface TableSectionProps {
@@ -90,7 +91,7 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
@@ -101,6 +102,7 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
       { id: 'out-col-2', name: 'File Name', width: 200 },
       { id: 'out-col-status', name: 'Status', width: 150 },
       { id: 'out-col-4', name: 'Size', width: 120 },
+      { id: 'out-col-image-url', name: 'Image URL', width: 0 }, // Hidden column for S3 URL
     ];
 
     const currentCols = [...store.outgoingColumns];
@@ -125,28 +127,45 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
     const idCol = currentCols.find(c => c.name.toLowerCase() === 'id')?.id || 'out-col-1';
     const nameCol = currentCols.find(c => c.name.toLowerCase() === 'file name')?.id || 'out-col-2';
     const sizeCol = currentCols.find(c => c.name.toLowerCase() === 'size')?.id || 'out-col-4';
-    // New hidden column to hold full base64 image for webhook payload
-    const base64Col = currentCols.find(c => c.name.toLowerCase() === 'product__image')?.id || 'out-col-image';
-    if (!currentCols.find(c => c.id === base64Col)) {
-      currentCols.push({ id: base64Col, name: 'product__image', width: 200 });
-      useDataStore.setState({ outgoingColumns: currentCols });
-    }
+    const imageUrlCol = currentCols.find(c => c.name.toLowerCase() === 'image url')?.id || 'out-col-image-url';
 
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
+    // Process files in parallel
+    const uploadPromises = Array.from(files).map(async (file) => {
+      try {
+        const id = Math.floor(Math.random() * 10000).toString();
+        const fileName = `${id}-${file.name}`;
+        
+        // Get signed URL from server action
+        const { signedUrl, publicUrl } = await getUploadUrl(fileName, file.type);
+        
+        // Upload to S3
+        const uploadRes = await fetch(signedUrl, {
+          method: 'PUT',
+          body: file,
+          headers: { 'Content-Type': file.type },
+        });
+        
+        if (!uploadRes.ok) {
+          throw new Error(`Upload failed: ${uploadRes.status}`);
+        }
+
+        // Add row with S3 public URL (for thumbnail and webhook)
         const newRow = {
-          [thumbCol]: event.target?.result as string,
-          [base64Col]: (event.target?.result as string) || '',
-          [idCol]: Math.floor(Math.random() * 10000).toString(),
+          [thumbCol]: publicUrl, // Use S3 URL for thumbnail preview
+          [imageUrlCol]: publicUrl,
+          [idCol]: id,
           [nameCol]: file.name,
           [statusColId]: 'Pending',
           [sizeCol]: `${(file.size / 1024).toFixed(2)} KB`,
         };
         store.addRow('outgoing', newRow);
-      };
-      reader.readAsDataURL(file);
+      } catch (error) {
+        console.error('Upload error:', error);
+        alert(`Failed to upload ${file.name}: ${error}`);
+      }
     });
+
+    await Promise.all(uploadPromises);
 
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
