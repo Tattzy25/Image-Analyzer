@@ -1,5 +1,5 @@
 {
-  "name": "Nexus Data Station",
-  "description": "Centralized data receiving and sending station with customizable data sheet and visual mapping.",
+  "name": "Image Analyzer",
+  "description": "Analyze images and send results through your own workflow webhook.",
   "requestFramePermissions": []
 }

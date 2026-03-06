@@ -10,8 +10,11 @@ export type TableType = 'outgoing' | 'incoming';
 type DataStore = {
   theme: 'light' | 'dark';
   toggleTheme: () => void;
+  // Connection config
   automationUrl: string;
   setAutomationUrl: (url: string) => void;
+  connectionMode: 'webhook' | 'api';
+  setConnectionMode: (mode: 'webhook' | 'api') => void;
   
   headers: Header[];
   addHeader: () => void;
@@ -62,6 +65,8 @@ export const useDataStore = create<DataStore>()(
       }),
       automationUrl: '',
       setAutomationUrl: (url) => set({ automationUrl: url }),
+      connectionMode: 'webhook',
+      setConnectionMode: (mode) => set({ connectionMode: mode }),
       
       headers: [{ id: 'hdr-1', key: 'Content-Type', value: 'application/json' }],
       addHeader: () => set((state) => ({ headers: [...state.headers, { id: `hdr-${Date.now()}`, key: '', value: '' }] })),
@@ -199,7 +204,7 @@ export const useDataStore = create<DataStore>()(
         const pendingRows = state.outgoingRows.filter(r => r[statusColId] === 'Pending' || !r[statusColId]);
         
         if (!state.automationUrl) {
-          alert("Please set an automation URL in the top bar.");
+          alert("Please set an automation URL in the settings modal.");
           return;
         }
 

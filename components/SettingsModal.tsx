@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Plus, Trash2, Key, Globe, Code } from 'lucide-react';
+import { X, Plus, Trash2, Key, Globe, Code, Link as LinkIcon } from 'lucide-react';
 import { useDataStore } from '@/lib/store';
 
 interface SettingsModalProps {
@@ -60,28 +60,64 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             </button>
           </div>
           
-          <div className="flex border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/30 px-6">
-            <button
-              onClick={() => setActiveTab('headers')}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'headers' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
-            >
-              <Globe className="w-4 h-4" />
-              Headers
-            </button>
-            <button
-              onClick={() => setActiveTab('auth')}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'auth' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
-            >
-              <Key className="w-4 h-4" />
-              Authentication
-            </button>
-            <button
-              onClick={() => setActiveTab('preview')}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${activeTab === 'preview' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
-            >
-              <Code className="w-4 h-4" />
-              Payload Preview
-            </button>
+          <div className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/30">
+            {/* Connection mode / URL */}
+            <div className="px-6 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
+              <div className="flex-1 flex items-center gap-2 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 w-full">
+                <LinkIcon className="w-4 h-4 text-zinc-400 shrink-0" />
+                <input
+                  type="url"
+                  value={store.automationUrl}
+                  onChange={(e) => store.setAutomationUrl(e.target.value)}
+                  placeholder="Automation endpoint (webhook or API URL)"
+                  className="bg-transparent border-none outline-none text-sm text-zinc-700 dark:text-zinc-300 w-full placeholder:text-zinc-400"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 text-xs text-zinc-600 dark:text-zinc-300 mt-2 md:mt-0 md:justify-end">
+                <span className="font-medium">Mode</span>
+                <div className="inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => store.setConnectionMode('webhook')}
+                    className={`px-2 py-1 rounded-full text-[11px] font-medium transition-colors ${store.connectionMode === 'webhook' ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}
+                  >
+                    Webhook
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => store.setConnectionMode('api')}
+                    className={`px-2 py-1 rounded-full text-[11px] font-medium transition-colors ${store.connectionMode === 'api' ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-50 shadow-sm' : 'text-zinc-500 dark:text-zinc-400'}`}
+                  >
+                    API
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="flex px-6 overflow-x-auto">
+              <button
+                onClick={() => setActiveTab('headers')}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'headers' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+              >
+                <Globe className="w-4 h-4" />
+                Headers
+              </button>
+              <button
+                onClick={() => setActiveTab('auth')}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'auth' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+              >
+                <Key className="w-4 h-4" />
+                Authentication
+              </button>
+              <button
+                onClick={() => setActiveTab('preview')}
+                className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${activeTab === 'preview' ? 'border-black dark:border-white text-black dark:text-white' : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'}`}
+              >
+                <Code className="w-4 h-4" />
+                Payload Preview
+              </button>
+            </div>
           </div>
 
           <div className="p-6 flex-1 overflow-auto max-h-[50vh]">
@@ -168,17 +204,13 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             {activeTab === 'preview' && (
               <div className="space-y-4 h-full flex flex-col">
                 <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                  Edit this JSON to instantly update your outgoing table columns and row data. 
-                  This is exactly what will be sent to your automation URL.
+                  JSON preview of what will be sent for each row. Editing is temporarily disabled while we finish wiring the live workflow.
                 </p>
                 <div className="flex-1 flex flex-col relative">
                   <textarea
                     value={editablePayload}
-                    onChange={(e) => {
-                      setEditablePayload(e.target.value);
-                      setPayloadError('');
-                    }}
-                    className="flex-1 w-full bg-zinc-950 text-emerald-400 font-mono text-xs p-4 rounded-xl border border-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 resize-none min-h-[200px]"
+                    readOnly
+                    className="flex-1 w-full bg-zinc-950 text-emerald-400 font-mono text-xs p-4 rounded-xl border border-zinc-800 focus:outline-none min-h-[260px] max-h-[60vh] resize-none"
                     spellCheck={false}
                   />
                   {payloadError && (
@@ -198,14 +230,6 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             >
               {activeTab === 'preview' ? 'Cancel' : 'Done'}
             </button>
-            {activeTab === 'preview' && (
-              <button
-                onClick={handleSavePayload}
-                className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors shadow-sm"
-              >
-                Save & Apply to Table
-              </button>
-            )}
           </div>
         </motion.div>
       </div>
