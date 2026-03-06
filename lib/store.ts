@@ -226,7 +226,12 @@ export const useDataStore = create<DataStore>()(
             const payload: Record<string, any> = {};
             state.outgoingColumns.forEach(col => {
               if (col.id !== statusColId) { // Don't send status in payload
-                payload[col.name] = row[col.id];
+                // Send base64 image under product__image if present
+                if (col.name.toLowerCase() === 'product__image') {
+                  payload['product__image'] = row[col.id];
+                } else {
+                  payload[col.name] = row[col.id];
+                }
               }
             });
 
@@ -237,10 +242,6 @@ export const useDataStore = create<DataStore>()(
             });
 
             const result = await res.json();
-            
-            const isSuccess = res.ok && result.status >= 200 && result.status < 300;
-
-            set((s) => ({ outgoingRows: s.outgoingRows.map(r => r.id === row.id ? { ...r, [statusColId]: isSuccess ? 'Complete' : 'Failed' } : r) }));
 
             const { mappings, addRow } = get();
             const rowData: Omit<Row, 'id'> = {};
@@ -257,6 +258,9 @@ export const useDataStore = create<DataStore>()(
 
             // Always add a row to show the response came back
             addRow('incoming', rowData);
+
+            // Mark outgoing row complete only AFTER response has been handled
+            set((s) => ({ outgoingRows: s.outgoingRows.map(r => r.id === row.id ? { ...r, [statusColId]: 'Complete' } : r) }));
           } catch (err) {
             console.error(err);
             set((s) => ({ outgoingRows: s.outgoingRows.map(r => r.id === row.id ? { ...r, [statusColId]: 'Error' } : r) }));

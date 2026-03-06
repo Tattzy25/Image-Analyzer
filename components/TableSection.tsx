@@ -125,12 +125,19 @@ export function TableSection({ type, title, onOpenMapping }: TableSectionProps) 
     const idCol = currentCols.find(c => c.name.toLowerCase() === 'id')?.id || 'out-col-1';
     const nameCol = currentCols.find(c => c.name.toLowerCase() === 'file name')?.id || 'out-col-2';
     const sizeCol = currentCols.find(c => c.name.toLowerCase() === 'size')?.id || 'out-col-4';
+    // New hidden column to hold full base64 image for webhook payload
+    const base64Col = currentCols.find(c => c.name.toLowerCase() === 'product__image')?.id || 'out-col-image';
+    if (!currentCols.find(c => c.id === base64Col)) {
+      currentCols.push({ id: base64Col, name: 'product__image', width: 200 });
+      useDataStore.setState({ outgoingColumns: currentCols });
+    }
 
     Array.from(files).forEach((file) => {
       const reader = new FileReader();
       reader.onload = (event) => {
         const newRow = {
           [thumbCol]: event.target?.result as string,
+          [base64Col]: (event.target?.result as string) || '',
           [idCol]: Math.floor(Math.random() * 10000).toString(),
           [nameCol]: file.name,
           [statusColId]: 'Pending',
