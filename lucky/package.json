@@ -86,6 +86,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "pnpm exec tsc --noEmit",
     "lint": "pnpm exec eslint .",
     "format": "pnpm exec prettier --write ."
   },

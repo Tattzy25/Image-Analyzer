@@ -42,7 +42,9 @@ import {
   ColumnDef,
   ColumnFiltersState,
   ColumnSizingState,
+  HeaderContext,
   type RowSelectionState,
+  CellContext,
   flexRender,
   getCoreRowModel,
   getFacetedRowModel,
@@ -320,9 +322,9 @@ export function DataTable({ data: initialData }: { data: RowData[] }) {
         enableSorting: false,
         enableHiding: false,
       },
-      ...dataKeys.map((key) => ({
+      ...dataKeys.map((key): ColumnDef<RowData> => ({
         accessorKey: key,
-        header: ({ column }) => {
+        header: ({ column }: HeaderContext<RowData, unknown>) => {
           const headerText = columnHeaders[key] || key;
           if (editMode) {
             return (
@@ -356,13 +358,20 @@ export function DataTable({ data: initialData }: { data: RowData[] }) {
                     updateHeader(key, key);
                   }
                 }}
-                className="h-8 w-full min-w-0"
+                className="h-8 w-full min-w-0 text-xs leading-tight"
               />
             );
           }
-          return <span className="block min-w-0 break-words">{headerText}</span>;
+          return (
+            <span
+              className="block overflow-hidden text-ellipsis whitespace-nowrap text-xs leading-tight"
+              title={headerText}
+            >
+              {headerText}
+            </span>
+          );
         },
-        cell: ({ row, column }) => {
+        cell: ({ row, column }: CellContext<RowData, unknown>) => {
           const key = column.id;
           const value = row.original[key] || "";
           const cellEditorKey = `${row.original.id}:${key}`;
@@ -679,14 +688,16 @@ export function DataTable({ data: initialData }: { data: RowData[] }) {
                           key={header.id}
                           colSpan={header.colSpan}
                           style={{ width: header.getSize() }}
-                          className="relative"
+                          className="relative overflow-hidden align-top"
                         >
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext(),
-                              )}
+                          <div className="min-w-0 overflow-hidden pr-2">
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
+                                )}
+                          </div>
                           {header.column.getCanResize() ? (
                             <div
                               onDoubleClick={() => header.column.resetSize()}
