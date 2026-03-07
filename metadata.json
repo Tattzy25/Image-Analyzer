@@ -1,5 +1,0 @@
-{
-  "name": "Image Analyzer",
-  "description": "Analyze images and send results through your own workflow webhook.",
-  "requestFramePermissions": []
-}
