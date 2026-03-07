@@ -8,7 +8,7 @@ export function TopBar() {
   const [bulkPasteOpen, setBulkPasteOpen] = useState(false);
 
   return (
-    <div className="sticky top-0 z-40 flex shrink-0 items-center justify-between border-b border-zinc-200 bg-white p-4 transition-colors dark:border-zinc-800 dark:bg-zinc-950">
+    <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 bg-white p-4 transition-colors dark:border-zinc-800 dark:bg-zinc-950">
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 font-mono text-xl font-bold tracking-tight text-zinc-900 dark:text-white">
           <div className="h-3 w-3 animate-pulse rounded-full bg-black dark:bg-white" />
@@ -46,3 +46,4 @@ export function TopBar() {
     </div>
   );
 }
+

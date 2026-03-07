@@ -53,15 +53,15 @@ export default function Page() {
   }
 
   return (
-    <main className="flex min-h-screen w-full flex-col">
+    <main className="flex min-h-screen w-full flex-col px-2.5">
       <TopBar />
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-auto pt-12">
         <TableSection
-          type="incoming"
           title="Incoming"
           onOpenMapping={() => setIsMappingOpen(true)}
         />
       </div>
+
       {isMappingOpen && (
         <MappingModal onClose={() => setIsMappingOpen(false)} />
       )}
