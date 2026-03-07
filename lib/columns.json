@@ -1,0 +1,9 @@
+[
+  { "id": "in-col-1", "name": "ID", "width": 100 },
+  { "id": "in-col-2", "name": "Processed At", "width": 200 },
+  { "id": "in-col-1", "name": "ID", "width": 100 },
+  { "id": "in-col-2", "name": "Processed At", "width": 200 },
+  { "id": "in-col-1", "name": "ID", "width": 100 },
+  { "id": "in-col-2", "name": "Processed At", "width": 200 },
+  { "id": "in-col-3", "name": "Result Data", "width": 400 }
+]

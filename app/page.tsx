@@ -4,44 +4,67 @@ import { useState, useEffect } from 'react';
 import { TopBar } from '@/components/TopBar';
 import { TableSection } from '@/components/TableSection';
 import { MappingModal } from '@/components/MappingModal';
-import { SettingsModal } from '@/components/SettingsModal';
 import { useDataStore } from '@/lib/store';
+import { getNestedValue } from '@/lib/utils';
 
 export default function Page() {
   const [isMappingOpen, setIsMappingOpen] = useState(false);
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const theme = useDataStore((state) => state.theme);
+  const { mappings, incomingColumns, addRows, clearRows } = useDataStore();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
-    
-    // Apply theme on initial load
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('/api/data');
+        if (response.ok) {
+          const payloads = await response.json();
+          clearRows();
+          const processedRows = payloads.map((payload: any, index: number) => {
+            const row: any = { id: `payload-${Date.now()}-${index}` };
+            // Add timestamp
+            row['in-col-2'] = new Date().toISOString(); // Processed At
+            // Map data using mappings
+            mappings.forEach((mapping) => {
+              const value = getNestedValue(payload, mapping.incomingKey);
+              row[mapping.columnId] = value ?? '';
+            });
+            // For unmapped columns, perhaps add raw or skip
+            return row;
+          });
+          addRows(processedRows);
+        }
+      } catch (error) {
+        console.error('Failed to fetch incoming data:', error);
+      }
+    };
+
+    if (mounted) {
+      fetchData();
     }
-  }, [theme]);
+  }, [mounted, mappings, incomingColumns, clearRows, addRows]);
 
   if (!mounted) {
-    return null; // Prevent hydration mismatch due to zustand persist
+    return null; // Prevent hydration mismatch
   }
 
   return (
-    <main className="flex flex-col min-h-screen w-full bg-zinc-50 dark:bg-zinc-950 transition-colors">
-      <TopBar onOpenSettings={() => setIsSettingsOpen(true)} />
-      <div className="flex flex-col gap-8 p-4">
-        <div className="w-full">
-          <TableSection type="outgoing" title="Outgoing" />
-        </div>
-        <div className="w-full">
-          <TableSection type="incoming" title="Incoming" onOpenMapping={() => setIsMappingOpen(true)} />
-        </div>
+    <main className="flex min-h-screen w-full flex-col">
+      <TopBar />
+      <div className="flex-1 overflow-auto">
+        <TableSection
+          type="incoming"
+          title="Incoming"
+          onOpenMapping={() => setIsMappingOpen(true)}
+        />
       </div>
-      {isMappingOpen && <MappingModal onClose={() => setIsMappingOpen(false)} />}
-      {isSettingsOpen && <SettingsModal onClose={() => setIsSettingsOpen(false)} />}
+      {isMappingOpen && (
+        <MappingModal onClose={() => setIsMappingOpen(false)} />
+      )}
     </main>
   );
 }
